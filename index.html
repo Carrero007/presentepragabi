@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seu voucher</title>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:#5a0f2e;color:#4a0a25;font-family:Figtree,sans-serif;text-align:center}
+main{height:100vh;height:100dvh;max-width:430px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:2.5dvh;padding:max(2dvh,env(safe-area-inset-top)) 6vw max(2dvh,env(safe-area-inset-bottom))}
+h1{font:400 clamp(20px,4dvh,34px)/1.15 'Young Serif',serif;color:#ffe3ea}
+.vale{position:relative;background:#ffe3ea;border-radius:20px}
+.parte{padding:3dvh 20px}
+.valor{font:400 min(13dvh,20vw,84px)/1 'Young Serif',serif;white-space:nowrap}
+.loja{font-size:clamp(18px,3dvh,26px);font-weight:700}
+.corte{border-top:3px dashed #5a0f2e;position:relative}
+.corte:before,.corte:after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:#5a0f2e}
+.corte:before{left:-14px}.corte:after{right:-14px}
+.regra{font-size:clamp(14px,2.2dvh,18px)}
+.selo{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0;border:5px double #d6004c;color:#d6004c;background:#ffe3eaee;padding:8px 14px;font:400 26px 'Young Serif',serif;white-space:nowrap;transition:.35s ease-in;pointer-events:none}
+.ok .selo{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+button{position:relative;overflow:hidden;border:0;border-radius:99px;padding:2.4dvh;background:#ff8fab;color:#3b071d;font:700 clamp(16px,2.6dvh,20px) Figtree,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+button span{position:relative}
+.dica{color:#ffc2d1;font-size:14px;min-height:2.6em}
+.beijo{position:fixed;font-size:34px;pointer-events:none;animation:sobe 1.8s ease-out forwards}
+@keyframes sobe{to{transform:translateY(-45vh) rotate(20deg);opacity:0}}
+</style></head><body>
+<main id="tela">
+  <h1>Amor, isso é pra você</h1>
+  <section class="vale">
+    <div class="parte"><div class="loja">Vale-compras SHEIN</div><div class="valor">R$200</div></div>
+    <div class="corte"></div>
+    <div class="parte regra" id="regra">Para resgatar, o pagamento é <b>um beijo</b> em mim.</div>
+    <div class="selo">Pago com beijo</div>
+  </section>
+  <button id="btn"><i></i><span>Segure enquanto me beija 💋</span></button>
+  <div class="dica" id="dica">Só solte quando a barra encher.</div>
+</main>
+<script>
+// Cole aqui o código do vale-presente (opcional). Aparece depois do beijo.
+const CODIGO="";
+const TEMPO=3000;
+const btn=document.getElementById('btn'),barra=btn.querySelector('i');
+let inicio=0,quadro,feito=false;
+function encher(t){
+  inicio||=t;const p=Math.min((t-inicio)/TEMPO,1);
+  barra.style.transform=`scaleX(${p})`;
+  p<1?quadro=requestAnimationFrame(encher):resgatar();
+}
+function comecar(){if(feito)return;cancelAnimationFrame(quadro);inicio=0;quadro=requestAnimationFrame(encher)}
+function parar(){if(feito)return;cancelAnimationFrame(quadro);barra.style.transform='scaleX(0)'}
+function resgatar(){
+  feito=true;document.getElementById('tela').classList.add('ok');
+  btn.querySelector('span').textContent='Voucher resgatado ❤';
+  document.getElementById('dica').textContent='Mostre essa tela pra mim. Te amo!';
+  if(CODIGO)document.getElementById('regra').textContent='Seu código: '+CODIGO;
+  navigator.vibrate?.(200);
+  for(let i=0;i<18;i++){
+    const b=document.createElement('div');b.className='beijo';b.textContent='💋';
+    b.style.cssText=`left:${Math.random()*90}vw;top:${60+Math.random()*30}vh;animation-delay:${Math.random()*.8}s`;
+    document.body.append(b);setTimeout(()=>b.remove(),3000);
+  }
+}
+btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);comecar()};
+btn.onpointerup=btn.onpointercancel=parar;
+btn.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)comecar()};
+btn.onkeyup=parar;
+btn.oncontextmenu=e=>e.preventDefault();
+</script></body></html>
